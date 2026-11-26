@@ -3,7 +3,7 @@ import { gatewayReady, onlineMethod } from './payments.js'
 import { enqueueOrderEmail } from './notifications.js'
 import crypto from 'node:crypto'
 import { Router } from 'express'
-import { rateLimit } from 'express-rate-limit'
+import { requestLimit } from './rate-limits.js'
 import { z } from 'zod'
 import {
   Product,
@@ -274,7 +274,7 @@ commerce.get('/orders', signed, async (req, res) =>
 )
 commerce.post(
   '/track',
-  rateLimit({
+  requestLimit('tracking', {
     windowMs: 900000,
     limit: 40,
     message: { error: 'Please try again later.' },

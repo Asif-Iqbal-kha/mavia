@@ -1,12 +1,12 @@
 import crypto from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { Router } from 'express'
-import { rateLimit } from 'express-rate-limit'
+import { requestLimit } from './rate-limits.js'
 import mongoose from 'mongoose'
 import { z } from 'zod'
 import nodemailer from 'nodemailer'
 import { Session, User, Product } from './models.js'
-import { fail, roles } from './config.js'
+import { fail, roles, publicOrigin } from './config.js'
 import { settings } from './database.js'
 import { email, required, str } from './validation.js'
 export const hash = (v) => crypto.createHash('sha256').update(v).digest('hex')
@@ -67,7 +67,7 @@ export const userView = async (u) =>
       }
     : null
 export const auth = Router()
-const limited = rateLimit({
+const limited = requestLimit('auth', {
   windowMs: 900000,
   limit: 40,
   standardHeaders: 'draft-7',
@@ -145,7 +145,7 @@ auth.post('/forgot', async (req, res) => {
   const address = email.parse(req.body.email)
   if (
     !process.env.SMTP_URL ||
-    !process.env.PUBLIC_ORIGIN ||
+    !publicOrigin() ||
     !process.env.MAIL_FROM
   )
     fail(
@@ -166,7 +166,7 @@ auth.post('/forgot', async (req, res) => {
         subject: 'Reset your SITARAZ password',
         text:
           'Reset your password within 30 minutes: ' +
-          process.env.PUBLIC_ORIGIN +
+          publicOrigin() +
           '/account/reset?token=' +
           token,
       })

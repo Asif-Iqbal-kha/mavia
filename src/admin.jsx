@@ -357,6 +357,10 @@ function ProductForm({ p, done, cancel }) {
                     headers: { 'content-type': file.type },
                     body: file,
                   })
+                  if (res.status === 413)
+                    throw Error(
+                      'Photo exceeds the upload limit. Choose a smaller image.',
+                    )
                   const d = await res.json()
                   if (!res.ok) throw Error(d.error)
                   setImages((s) => [s, d.url].filter(Boolean).join('\n'))

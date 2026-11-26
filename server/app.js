@@ -2,7 +2,7 @@ import express from 'express'
 import { gatewayReady, receivePayment, paymentLink } from './payments.js'
 import { courierEnabled } from './courier.js'
 import helmet from 'helmet'
-import { rateLimit } from 'express-rate-limit'
+import { requestLimit } from './rate-limits.js'
 import { z, ZodError } from 'zod'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -19,7 +19,7 @@ import { commerce, published } from './commerce.js'
 import { admin } from './admin.js'
 import { settings } from './database.js'
 import { email, required } from './validation.js'
-import { fail, live } from './config.js'
+import { fail, live, publicOrigin } from './config.js'
 const esc = (s) =>
   String(s).replace(
     /[&<>"']/g,
@@ -31,7 +31,8 @@ const esc = (s) =>
 export function makeApp() {
   const app = express()
   app.disable('x-powered-by')
-  if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1)
+  if (process.env.VERCEL === '1' || process.env.TRUST_PROXY === '1')
+    app.set('trust proxy', 1)
   const prod = process.env.NODE_ENV === 'production'
   app.use(
     helmet({
@@ -62,7 +63,9 @@ export function makeApp() {
       !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
       origin &&
       origin !==
-        (process.env.PUBLIC_ORIGIN || req.protocol + '://' + req.get('host'))
+        (process.env.VERCEL === '1'
+          ? 'https://' + req.get('host')
+          : publicOrigin() || req.protocol + '://' + req.get('host'))
     )
       return res.status(403).json({ error: 'Unrecognized request origin.' })
     if (
@@ -97,7 +100,7 @@ export function makeApp() {
       demo: !live(),
     })
   })
-  const forms = rateLimit({
+  const forms = requestLimit('forms', {
     windowMs: 900000,
     limit: 50,
     message: { error: 'Too many submissions. Try again later.' },
@@ -155,15 +158,12 @@ export function makeApp() {
       .type('text')
       .send(
         'User-agent: *\nDisallow: /admin\nDisallow: /account\nDisallow: /bag\nDisallow: /checkout\nDisallow: /track-order\nDisallow: /confirmation\nDisallow: /wishlist\nDisallow: /api/\n' +
-          (process.env.PUBLIC_ORIGIN
-            ? 'Sitemap: ' + process.env.PUBLIC_ORIGIN + '/sitemap.xml'
-            : ''),
+          (publicOrigin() ? 'Sitemap: ' + publicOrigin() + '/sitemap.xml' : ''),
       ),
   )
   app.get('/sitemap.xml', async (req, res) => {
     const base =
-      process.env.PUBLIC_ORIGIN ||
-      'http://localhost:' + (process.env.PORT || 5173)
+      publicOrigin() || 'http://localhost:' + (process.env.PORT || 5173)
     const products = await Product.find(published()).select('slug category')
     const urls = [
       '/',
@@ -200,21 +200,19 @@ export function makeApp() {
           type: err.name,
         }),
       )
-    res
-      .status(status)
-      .json({
-        error: validation
-          ? err.issues
-              .map((i) =>
-                [i.path.join('.'), i.message].filter(Boolean).join(' — '),
-              )
-              .join('. ')
-          : conflict
-            ? 'This record already exists or has changed. Refresh and try again.'
-            : status >= 500 && status !== 503
-              ? 'The store could not complete this request. Please try again.'
-              : err.message,
-      })
+    res.status(status).json({
+      error: validation
+        ? err.issues
+            .map((i) =>
+              [i.path.join('.'), i.message].filter(Boolean).join(' — '),
+            )
+            .join('. ')
+        : conflict
+          ? 'This record already exists or has changed. Refresh and try again.'
+          : status >= 500 && status !== 503
+            ? 'The store could not complete this request. Please try again.'
+            : err.message,
+    })
   })
   return app
 }
@@ -227,14 +225,14 @@ export function serveBuild(app) {
       desc = 'Explore the SITARAZ clothing collections.',
       status = 200
     const url =
-      (process.env.PUBLIC_ORIGIN ||
-        'http://localhost:' + (process.env.PORT || 5173)) + req.path
+      (publicOrigin() || 'http://localhost:' + (process.env.PORT || 5173)) +
+      req.path
     const match = req.path.match(/^\/products\/([\w-]+)$/)
     let structured = {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'SITARAZ Clothing',
-      url: process.env.PUBLIC_ORIGIN,
+      url: publicOrigin(),
     }
     if (match) {
       const p = await Product.findOne({ slug: match[1], ...published() })

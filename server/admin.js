@@ -2,6 +2,7 @@ import { resolveRequest } from './exchanges.js'
 import { bookShipment } from './courier.js'
 import { Router, raw } from 'express'
 import { randomUUID } from 'node:crypto'
+import { put } from '@vercel/blob'
 import { mkdir, writeFile } from 'node:fs/promises'
 import mongoose from 'mongoose'
 import { z } from 'zod'
@@ -120,7 +121,10 @@ admin.post('/products/bulk', permit('products'), async (req, res) => {
 admin.post(
   '/media',
   permit('products'),
-  raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '5mb' }),
+  raw({
+    type: ['image/jpeg', 'image/png', 'image/webp'],
+    limit: process.env.VERCEL === '1' ? '4mb' : '5mb',
+  }),
   async (req, res) => {
     const b = req.body
     if (!Buffer.isBuffer(b)) fail(400, 'Choose a JPEG, PNG or WebP file.')
@@ -134,6 +138,18 @@ admin.post(
           : ''
     if (!ext) fail(400, 'The image file is invalid.')
     const file = randomUUID() + '.' + ext
+    if (process.env.VERCEL === '1' || process.env.BLOB_READ_WRITE_TOKEN) {
+      if (!process.env.BLOB_READ_WRITE_TOKEN)
+        fail(
+          503,
+          'Connect a public Vercel Blob store to upload photos, or enter an HTTPS image URL.',
+        )
+      const blob = await put('products/' + file, b, {
+        access: 'public',
+        contentType: ext === 'jpg' ? 'image/jpeg' : 'image/' + ext,
+      })
+      return res.json({ url: blob.url })
+    }
     await mkdir('.local/uploads', { recursive: true })
     await writeFile('.local/uploads/' + file, b)
     res.json({ url: '/uploads/' + file })

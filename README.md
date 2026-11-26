@@ -2,6 +2,25 @@
 
 A MERN storefront and staff application for a Pakistani clothing retailer. React and React Router render the shop and administration screens. Express on Node.js provides the API and serves the production build. MongoDB stores customers, carts, product variants, orders, inventory movements, content and audit history. All monetary amounts in the API and database are integer paisa.
 
+## Deploy on Vercel
+
+Import the GitHub repository as **one Vercel project**. Use the repository root (`.`) and the **Vite** preset. The checked-in configuration builds React with `npm run build`, serves static files from `dist`, and sends API requests and page deep links to the Node.js function in `api/store.js`.
+
+**Required project environment variable**
+
+```dotenv
+MONGODB_URI=mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/sitaraz
+```
+
+Set this as a server-side **Production** variable and deploy. Use a separate database URI if enabling Preview deployments. Keep Vercel's automatic system environment variables enabled. The application uses the deployment domain for same-origin requests and the project domain for production links. You can set `PUBLIC_ORIGIN` to override the canonical domain. Atlas must allow the function's network access.
+
+Visit `/api/health` to check database initialization and `/api/bootstrap` to check storefront configuration. A new live database initially has an empty catalog. Use the administrator setup below to publish products and enable checkout.
+
+**Optional services**
+
+- Connect a **public Vercel Blob store** for admin photo uploads. The integration supplies `BLOB_READ_WRITE_TOKEN`. Uploads through the function are limited to 4 MiB per image. Existing HTTPS image URLs work independently. Copy any media from an older server's upload volume to durable hosting and update its product URLs before switching traffic.
+- To run scheduled reservation expiry and queued email retries, set a random `CRON_SECRET` of at least 16 characters. The included Vercel Cron runs daily at 01:00 UTC. For shorter expiry or email delivery intervals, change `crons[0].schedule` to the required cadence on a plan that supports it. Email delivery also needs SMTP configuration.
+
 ## Run locally
 
 Install Node.js 22.13 or newer and run the following commands in this folder.
@@ -101,7 +120,7 @@ npm audit --omit=dev
 
 The API and browser suites use separate disposable replica sets. Browser tests use installed Edge on Windows, a Chromium executable specified by `BROWSER_PATH`, or the Playwright Chromium installation. Run `npx playwright install chromium` if needed. Browser checks cover catalog filtering, variant validation, bag updates, guest checkout, tracking, account registration, staff order changes and layouts from 320 to 1440 pixels. Screenshots go to the ignored `test-results` directory. Live provider acceptance, field Core Web Vitals and independent WCAG certification require a deployed store.
 
-## Deploy, back up and restore
+## Self-hosting, backups and restoration
 
 Build once and run Express behind an HTTPS reverse proxy, or use the supplied Compose service with an external Atlas database. Keep the proxy as the only public entry point. The container binds to loopback on the host, and its named upload volume persists across application rebuilds.
 

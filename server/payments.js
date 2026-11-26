@@ -1,13 +1,13 @@
 import mongoose from 'mongoose'
 import crypto from 'node:crypto'
 import { Audit, Order } from './models.js'
-import { fail, live } from './config.js'
+import { fail, live, publicOrigin } from './config.js'
 export const onlineMethod = 'Safepay Checkout'
 export function gatewayReady() {
   return Boolean(
     process.env.SAFEPAY_API_KEY &&
     process.env.SAFEPAY_WEBHOOK_SECRET &&
-    process.env.PUBLIC_ORIGIN?.startsWith('https://') &&
+    publicOrigin()?.startsWith('https://') &&
     process.env.SAFEPAY_ENV === (live() ? 'production' : 'sandbox'),
   )
 }
@@ -66,7 +66,7 @@ export async function paymentLink(ref, owner) {
     if (!order?.gatewayTracker) fail(409, 'This order is no longer payable.')
     token = order.gatewayTracker
   }
-  const back = process.env.PUBLIC_ORIGIN + '/confirmation'
+  const back = publicOrigin() + '/confirmation'
   const url = new URL(
     sandbox()
       ? 'https://sandbox.api.getsafepay.com/checkout'

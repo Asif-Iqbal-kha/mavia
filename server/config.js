@@ -80,6 +80,16 @@ export const defaults = {
 }
 export const live = () =>
   process.env.NODE_ENV === 'production' || process.env.STORE_MODE === 'live'
+export function publicOrigin() {
+  if (process.env.PUBLIC_ORIGIN)
+    return process.env.PUBLIC_ORIGIN.replace(/\/$/, '')
+  if (process.env.VERCEL !== '1') return undefined
+  const host =
+    (process.env.VERCEL_ENV === 'production' &&
+      process.env.VERCEL_PROJECT_PRODUCTION_URL) ||
+    process.env.VERCEL_URL
+  return host ? 'https://' + host : undefined
+}
 export const fail = (status, message) => {
   throw Object.assign(new Error(message), { status })
 }

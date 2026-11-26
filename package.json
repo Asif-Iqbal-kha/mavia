@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "overrides": {
+    "@vercel/cli-config": { "zod": "$zod" }
+  },
   "engines": {
     "node": ">=22.13"
   },
@@ -17,6 +20,7 @@
     "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "bcryptjs": "^3.0.2",
     "express": "^5.1.0",
     "express-rate-limit": "^8.1.0",
@@ -27,7 +31,7 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.0",
-    "zod": "^4.1.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "mongodb-memory-server-core": "^10.3.0",

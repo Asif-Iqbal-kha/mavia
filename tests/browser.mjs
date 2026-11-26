@@ -12,8 +12,14 @@ let server, browser
 try {
   await connect(db.getUri('sitaraz_browser'))
   await seedDemo()
-  const app = makeApp()
-  serveBuild(app)
+  let app
+  if (process.argv.includes('--vercel')) {
+    process.env.MONGODB_URI = db.getUri('sitaraz_browser')
+    app = (await import('../api/store.js')).default
+  } else {
+    app = makeApp()
+    serveBuild(app)
+  }
   server = app.listen(0, '127.0.0.1')
   await new Promise((r) => server.once('listening', r))
   const url = 'http://127.0.0.1:' + server.address().port
