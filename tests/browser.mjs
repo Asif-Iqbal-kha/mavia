@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { chromium } from 'playwright'
+import mongoose from 'mongoose'
+import { localMongo } from '../server/devdb.js'
+import { connect, seedDemo } from '../server/database.js'
+import { makeApp, serveBuild } from '../server/app.js'
+import { User } from '../server/models.js'
+const db = await localMongo()
+let server, browser
+try {
+  await connect(db.getUri('sitaraz_browser'))
+  await seedDemo()
+  const app = makeApp()
+  serveBuild(app)
+  server = app.listen(0, '127.0.0.1')
+  await new Promise((r) => server.once('listening', r))
+  const url = 'http://127.0.0.1:' + server.address().port
+  const edge =
+    process.env.BROWSER_PATH ||
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+  browser = await chromium.launch({
+    executablePath: existsSync(edge) ? edge : undefined,
+    headless: true,
+  })
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 1000 },
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(url)
+  await page.getByRole('heading', { name: 'The Heritage Edit' }).waitFor()
+  await mkdir('test-results', { recursive: true })
+  await page.screenshot({ path: 'test-results/home-desktop.png' })
+  await page
+    .getByRole('link', { name: 'Explore collection', exact: true })
+    .click()
+  await page.getByRole('button', { name: 'Filters', exact: true }).click()
+  await page.getByLabel('fabric', { exact: true }).selectOption('Cotton lawn')
+  assert.equal(await page.locator('.product-card').count(), 1)
+  await page
+    .getByRole('link', { name: 'Sage Embroidered Kurta', exact: true })
+    .last()
+    .click()
+  await page.getByRole('button', { name: 'Add to Bag', exact: true }).click()
+  await page
+    .getByRole('alert')
+    .filter({ hasText: 'Choose a colour and size first.' })
+    .waitFor()
+  await page.getByRole('button', { name: 'M', exact: true }).click()
+  await page.getByRole('button', { name: 'Save to wishlist' }).click()
+  await page.getByRole('button', { name: 'Add to Bag', exact: true }).click()
+  await page.getByRole('link', { name: 'Shopping bag, 1 items' }).click()
+  await page.getByRole('link', { name: 'Proceed to checkout' }).click()
+  await page.getByLabel('Full name').fill('Sample Customer')
+  await page.getByLabel('Mobile number').fill('03001234567')
+  await page.getByLabel('Province').selectOption('Punjab')
+  await page.getByLabel('City', { exact: true }).fill('Lahore')
+  await page.getByLabel('Delivery address').fill('Sample road')
+  await page.getByRole('button', { name: 'Place demo order' }).click()
+  await page.getByRole('heading', { name: 'Demo order placed' }).waitFor()
+  const ref = await page.locator('.empty strong').innerText()
+  await page
+    .getByRole('link', { name: 'Track order', exact: true })
+    .filter({ hasNot: page.locator('svg') })
+    .first()
+    .click()
+  await page.getByLabel('Order number').fill(ref)
+  await page.getByLabel('Mobile number').fill('03001234567')
+  await page.getByRole('button', { name: 'Track order' }).click()
+  await page
+    .locator('.timeline')
+    .getByText('Pending', { exact: true })
+    .waitFor()
+  await page.goto(url + '/account')
+  await page.getByRole('button', { name: 'Create an account' }).click()
+  await page.getByLabel('Full name').fill('Staff Test')
+  await page.getByLabel('Email', { exact: true }).fill('operator@example.test')
+  await page.getByLabel('Password', { exact: true }).fill('test-pass-23456')
+  await page.getByRole('button', { name: 'Create an account' }).click()
+  await page.getByRole('heading', { name: 'Hello, Staff Test' }).waitFor()
+  await User.updateOne(
+    { email: 'operator@example.test' },
+    { $set: { role: 'Super Administrator' } },
+  )
+  await page.goto(url + '/admin/orders')
+  await page.getByRole('button', { name: 'Open', exact: true }).first().click()
+  await page.getByLabel('Fulfillment').selectOption('Confirmed')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await page.getByText('Changes saved', { exact: true }).waitFor()
+  await page.goto(url + '/admin/products')
+  await page.getByRole('button', { name: 'New product', exact: true }).waitFor()
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 })
+    await page.goto(url)
+    await page.getByRole('heading', { name: 'The Heritage Edit' }).waitFor()
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      true,
+      'Overflow at ' + width,
+    )
+    if (width === 390) {
+      await page.screenshot({ path: 'test-results/home-mobile.png' })
+      await page.getByRole('button', { name: 'Navigation menu' }).click()
+      await page
+        .getByRole('link', { name: 'Wishlist', exact: true })
+        .first()
+        .click()
+      await page
+        .getByRole('heading', { name: 'Wishlist', exact: true })
+        .waitFor()
+    }
+  }
+  assert.deepEqual(errors, [])
+  console.log(
+    'Passed browser shopping, guest checkout, tracking, account, staff workflow and responsive checks.',
+  )
+} finally {
+  await browser?.close()
+  if (server) await new Promise((r) => server.close(r))
+  await mongoose.disconnect()
+  await db.stop()
+}

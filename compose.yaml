@@ -1,0 +1,15 @@
+services:
+  store:
+    build: .
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - store-uploads:/app/.local/uploads
+    restart: unless-stopped
+volumes:
+  store-uploads:
+
