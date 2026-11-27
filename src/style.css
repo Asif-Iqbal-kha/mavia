@@ -796,8 +796,7 @@ button.dark {
   display: block;
   margin: 2rem auto;
 }
-.empty,
-.loading {
+.empty {
   min-height: 45vh;
   padding: 4.5rem 1rem;
   text-align: center;
@@ -806,9 +805,61 @@ button.dark {
 .empty h2 {
   margin-top: 1rem;
 }
-.loading img {
-  width: 150px;
-  margin: 4rem auto 2rem;
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: white;
+}
+.loading-signature {
+  position: relative;
+  width: clamp(168px, 46vw, 248px);
+}
+.loading-art {
+  position: relative;
+  aspect-ratio: 1400 / 468;
+}
+.loading-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.loading-emblem {
+  clip-path: polygon(0 0, 23% 0, 22% 31%, 20.1% 44%, 19.6% 57%, 19.8% 100%, 0 100%);
+  transform-origin: 18% 46%;
+}
+.loading-name {
+  clip-path: polygon(23% 0, 100% 0, 100% 100%, 19.8% 100%, 19.6% 57%, 20.1% 44%, 22% 31%);
+}
+.loading-caption {
+  position: absolute;
+  top: calc(100% + 1.25rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(88vw, 30rem);
+  text-align: center;
+  font-size: .875rem;
+  color: #595550;
+}
+.loading-caption p { margin: 0 0 .65rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .loading-emblem { animation: emblem-unfold 700ms cubic-bezier(.2,.8,.25,1) both; }
+  .loading-name { animation: name-reveal 740ms cubic-bezier(.22,.75,.2,1) 120ms both; }
+  .loading-caption { animation: caption-arrive 350ms ease-out 300ms both; }
+}
+@keyframes emblem-unfold {
+  from { opacity: .2; transform: rotate(-16deg) scale(.8); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
+@keyframes name-reveal {
+  from { mask-image: linear-gradient(90deg, black 45%, transparent 52%); mask-size: 250% 100%; mask-position: 100% 0; }
+  to { mask-image: linear-gradient(90deg, black 45%, transparent 52%); mask-size: 250% 100%; mask-position: 0 0; }
+}
+@keyframes caption-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .toast {
   position: fixed;

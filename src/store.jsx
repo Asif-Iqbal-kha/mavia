@@ -61,13 +61,20 @@ export function Provider({ children }) {
   if (!data)
     return (
       <main className="loading">
-        <img src="/media/sitaraz-wordmark.png" alt="SITARAZ Clothing" />
-        <p role="status">{error || 'Opening the collection…'}</p>
-        {error && (
-          <button onClick={() => refresh().catch((e) => setError(e.message))}>
-            Try again
-          </button>
-        )}
+        <div className="loading-signature">
+          <div className="loading-art" role="img" aria-label="SITARAZ Clothing">
+            <img className="loading-emblem" src="/media/sitaraz-wordmark.png" alt="" />
+            <img className="loading-name" src="/media/sitaraz-wordmark.png" alt="" />
+          </div>
+          <div className="loading-caption">
+            <p role="status">{error || 'Opening the collection…'}</p>
+            {error && (
+              <button onClick={() => refresh().catch((e) => setError(e.message))}>
+                Try again
+              </button>
+            )}
+          </div>
+        </div>
       </main>
     )
   return (
