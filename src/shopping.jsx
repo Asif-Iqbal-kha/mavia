@@ -382,6 +382,7 @@ function Product({ p }) {
       wish,
       wishlist,
       settings: s,
+      demo,
       products,
       user,
       notify,
@@ -404,6 +405,7 @@ function Product({ p }) {
       }
     })
   const variant = p.variants.find((v) => v.color === color && v.size === size)
+  const displayOnly = p.demo && !demo
   useEffect(() => {
     api('/reviews/' + p._id)
       .then(setReviews)
@@ -471,7 +473,9 @@ function Product({ p }) {
           </p>
           {p.demo && (
             <p className="demo-note">
-              Demonstration product · Sample orders only
+              {displayOnly
+                ? 'Sample design · For browsing only'
+                : 'Demonstration product · Sample orders only'}
             </p>
           )}
           <p>{p.description}</p>
@@ -510,31 +514,37 @@ function Product({ p }) {
             ))}
           </fieldset>
           <div className="qty-row">
-            <Field
-              label="Quantity"
-              type="number"
-              min="1"
-              max={Math.min(99, variant?.stock || 99)}
-              value={qty}
-              onChange={(e) =>
-                setQty(Math.max(1, Math.min(99, Number(e.target.value))))
-              }
-            />
+            {!displayOnly && (
+              <Field
+                label="Quantity"
+                type="number"
+                min="1"
+                max={Math.min(99, variant?.stock || 99)}
+                value={qty}
+                onChange={(e) =>
+                  setQty(Math.max(1, Math.min(99, Number(e.target.value))))
+                }
+              />
+            )}
             <small>
               {variant
-                ? variant.stock + ' available · ' + variant.sku
+                ? variant.stock +
+                  (displayOnly ? ' sample units · ' : ' available · ') +
+                  variant.sku
                 : 'Select a variant to see stock'}
             </small>
           </div>
           <ErrorText error={error} />
           <div className="actions">
-            <button
-              className="dark grow"
-              disabled={busy}
-              onClick={() => add(false)}
-            >
-              Add to Bag
-            </button>
+            {!displayOnly && (
+              <button
+                className="dark grow"
+                disabled={busy}
+                onClick={() => add(false)}
+              >
+                Add to Bag
+              </button>
+            )}
             <button aria-label="Save to wishlist" onClick={() => wish(p)}>
               <Heart
                 size={19}
@@ -542,9 +552,11 @@ function Product({ p }) {
               />
             </button>
           </div>
-          <button disabled={busy} className="full" onClick={() => add(true)}>
-            Buy Now
-          </button>
+          {!displayOnly && (
+            <button disabled={busy} className="full" onClick={() => add(true)}>
+              Buy Now
+            </button>
+          )}
           {Object.entries({
             'Fabric & care': [p.fabric, p.stitching, p.care]
               .filter(Boolean)

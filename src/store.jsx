@@ -128,6 +128,7 @@ export function Card({ p }) {
       </p>
       <small>
         {[...new Set(p.variants.map((v) => v.color))].join(' / ')}
+        {p.demo && ' · Sample'}
         {p.variants.every((v) => !v.stock) && ' · Sold out'}
       </small>
     </article>

@@ -222,7 +222,8 @@ function Products({ rows, reload }) {
           Product: 'name',
           Category: 'category',
           Price: (p) => price(p.price),
-          Status: (p) => (p.published ? 'Published' : 'Draft'),
+          Status: (p) =>
+            p.published ? (p.demo ? 'Published sample' : 'Published') : 'Draft',
           Copy: (p) => (
             <button
               onClick={() =>

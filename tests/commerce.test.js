@@ -64,7 +64,7 @@ after(async () => {
 test('catalog, newsletter consent, guest bag and wishlist persist across registration', async () => {
   const shopper = client(),
     boot = await shopper('/bootstrap')
-  assert.equal(boot.body.products.length, 4)
+  assert.equal(boot.body.products.length, 8)
   assert.equal(boot.body.demo, true)
   assert.equal((await shopper('/admin/orders')).status, 403)
   assert.equal(
@@ -241,4 +241,43 @@ test('catalog edits, stock receipts, invalid checkout and role restrictions', as
   )
   assert.equal((await guest('/admin/inventory')).status, 403)
   assert.equal((await admin('/admin/reports')).status, 200)
+})
+
+test('sample stock is preserved on a repeat seed and can only be browsed in the live store', async () => {
+  const shopper = client()
+  const p = await Product.findOne({ slug: 'gulab-pintuck-kurta' })
+  p.variants[0].physical = 2
+  await p.save()
+  await seedDemo()
+  assert.equal((await Product.findById(p.id)).variants[0].physical, 2)
+  await shopper('/bootstrap')
+  const line = { product: p.id, sku: p.variants[0].sku, qty: 1 }
+  assert.equal((await shopper('/cart', 'PUT', line)).status, 200)
+  process.env.STORE_MODE = 'live'
+  try {
+    const catalog = (await shopper('/bootstrap')).body
+    assert.equal(
+      catalog.products.filter((i) => i.demo && i.catalogSample).length,
+      8,
+    )
+    assert.equal(catalog.demo, false)
+    assert.equal(
+      (await shopper('/wishlist', 'PUT', { product: p.id, saved: true }))
+        .status,
+      200,
+    )
+    assert.equal((await shopper('/cart', 'PUT', line)).status, 409)
+    assert.equal(
+      (
+        await shopper('/orders', 'POST', {
+          key: randomUUID(),
+          contact,
+          method: 'Cash on Delivery',
+        })
+      ).status,
+      409,
+    )
+  } finally {
+    delete process.env.STORE_MODE
+  }
 })

@@ -22,6 +22,13 @@ import { signed, hash } from './auth.js'
 export const commerce = Router()
 export const published = () =>
   live() ? { published: true, demo: { $ne: true } } : { published: true }
+export const browsable = () =>
+  live()
+    ? {
+        published: true,
+        $or: [{ demo: { $ne: true } }, { catalogSample: true }],
+      }
+    : { published: true }
 const freshBasket = (req, tx) =>
   (req.user ? User : Session).findById(req.basket._id).session(tx)
 const cartInput = z.object({
@@ -59,7 +66,7 @@ commerce.put('/wishlist', async (req, res) => {
   const d = z
     .object({ product: cartInput.shape.product, saved: z.boolean() })
     .parse(req.body)
-  if (d.saved && !(await Product.exists({ _id: d.product, ...published() })))
+  if (d.saved && !(await Product.exists({ _id: d.product, ...browsable() })))
     fail(404, 'Product unavailable.')
   await (req.user ? User : Session).updateOne(
     { _id: req.basket._id },

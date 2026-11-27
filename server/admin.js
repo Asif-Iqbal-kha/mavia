@@ -21,7 +21,7 @@ import {
 import { settings } from './database.js'
 import { permit } from './auth.js'
 import { orderView, updateOrder } from './commerce.js'
-import { roles, fail, statuses } from './config.js'
+import { roles, fail, statuses, live } from './config.js'
 import {
   required,
   str,
@@ -407,7 +407,7 @@ admin.get('/reports', permit('reports'), async (req, res) => {
       )
   }
   const orders = await Order.find(filter).lean(),
-    products = await Product.find().lean()
+    products = await Product.find(live() ? { demo: { $ne: true } } : {}).lean()
   const r = {
     orders: orders.length,
     customers: await User.countDocuments({ role: 'Customer' }),

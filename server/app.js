@@ -15,7 +15,7 @@ import {
   publicProduct,
 } from './models.js'
 import { auth, identity, signed, userView } from './auth.js'
-import { commerce, published } from './commerce.js'
+import { commerce, published, browsable } from './commerce.js'
 import { admin } from './admin.js'
 import { settings } from './database.js'
 import { email, required } from './validation.js'
@@ -84,7 +84,7 @@ export function makeApp() {
   app.get('/api/bootstrap', async (req, res) => {
     const { rolePermissions, shippingRules, ...cfg } = await settings()
     const [products, user] = await Promise.all([
-      Product.find(published()).sort({ createdAt: -1 }),
+      Product.find(browsable()).sort({ createdAt: -1 }),
       userView(req.user),
     ])
     res.json({
@@ -235,7 +235,7 @@ export function serveBuild(app) {
       url: publicOrigin(),
     }
     if (match) {
-      const p = await Product.findOne({ slug: match[1], ...published() })
+      const p = await Product.findOne({ slug: match[1], ...browsable() })
       if (p) {
         title = p.name + ' | SITARAZ Clothing'
         desc = p.seo || p.description

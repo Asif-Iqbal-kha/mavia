@@ -68,6 +68,7 @@ export const Product = model(
       published: Boolean,
       featured: Boolean,
       demo: Boolean,
+      catalogSample: Boolean,
       weight: { type: Number, default: 0 },
       lowStock: { type: Number, default: 3 },
       sold: { type: Number, default: 0 },

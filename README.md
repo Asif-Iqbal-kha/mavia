@@ -14,7 +14,7 @@ MONGODB_URI=mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/sitaraz
 
 Set this as a server-side **Production** variable and deploy. Use a separate database URI if enabling Preview deployments. Keep Vercel's automatic system environment variables enabled. The application uses the deployment domain for same-origin requests and the project domain for production links. You can set `PUBLIC_ORIGIN` to override the canonical domain. Atlas must allow the function's network access.
 
-Visit `/api/health` to check database initialization and `/api/bootstrap` to check storefront configuration. A new live database initially has an empty catalog. Use the administrator setup below to publish products and enable checkout.
+Visit `/api/health` to check database initialization and `/api/bootstrap` to check storefront configuration. To populate an empty storefront with eight photographed sample designs, run `npm run seed:catalog` against its Atlas URI. The command records opening stock by SKU and can be repeated without resetting counts or overwriting edits. Shoppers can browse and save these designs. Live checkout accepts only real merchandise. Use the administrator setup below to publish products and enable checkout.
 
 **Optional services**
 
@@ -30,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173**. With no Atlas URI, development starts a real, single-node MongoDB replica set on loopback and keeps its files under `.local/mongo`. Set `MONGOD_BINARY` to a compatible local mongod executable or allow the development helper to download one. Four sample products, generated campaign images and demo COD checkout are available in the development catalog.
+Open **http://127.0.0.1:5173**. With no Atlas URI, development starts a real, single-node MongoDB replica set on loopback and keeps its files under `.local/mongo`. Set `MONGOD_BINARY` to a compatible local mongod executable or allow the development helper to download one. Eight sample products, generated campaign images and demo COD checkout are available in the development catalog.
 
 To use the local database when an Atlas URI is configured, run `npm run dev:local`. When promoting an account in that local preview, append `--local` to the administrator command.
 
@@ -40,7 +40,7 @@ If the system DNS resolver fails to return Atlas SRV records, set `MONGODB_DNS_S
 
 Copy `.env.example` to `.env` and set `MONGODB_URI` to your authenticated cluster URI with the application database name. The account needs read/write and index creation access to the application database. Atlas network access must permit the application host.
 
-Set `MONGODB_DEV_DB=sitaraz_preview` to use a dedicated Atlas development database with sample merchandise. Its name must end in `_preview`, `_demo` or `_dev`. Production always selects the database in `MONGODB_URI`. Production filters demo products out of the catalog. Keep the live and development databases separate.
+Set `MONGODB_DEV_DB=sitaraz_preview` to use a dedicated Atlas development database with sample merchandise. Its name must end in `_preview`, `_demo` or `_dev`. Production always selects the database in `MONGODB_URI`. Production displays explicitly installed catalog samples and excludes demonstration merchandise from checkout. To extend an existing demo database, use `npm run seed:catalog -- --preview`. Keep the live and development databases separate.
 
 `.env`, runtime data, uploads, screenshots and local connection details are excluded from Git. Keep merchant keys and the database password in your deployment secret store.
 
@@ -130,4 +130,4 @@ Build once and run Express behind an HTTPS reverse proxy, or use the supplied Co
 4. Run the administrator command against the production database, load the live catalog, configure shipping and publish the store policies. Enable only accepted payment and notification channels.
 5. For a release, snapshot first, retain the previous application image, and apply versioned migrations. The initial migration adds missing product weights and indexes. Rolling back the app image preserves these additive fields. Restore a matching database and upload snapshot into a separate environment when a data rollback is necessary. Verify order counts, stock balances, media and staff access before redirecting traffic.
 
-The supplied SVG informed the storefront layout. The SITARAZ logo comes from the supplied JPEG. The built-in image generator created the terracotta courtyard campaign and the four demo catalog subjects: sage embroidered kurta, ivory men's kurta, rust three-piece suit and indigo unstitched fabric. The optimized files are in `public/media`.
+The supplied SVG informed the storefront layout. The SITARAZ logo comes from the supplied JPEG. The built-in image generator created the terracotta courtyard campaign and eight catalog photographs featuring sage, ivory, terracotta, indigo, dusty rose, midnight navy, marigold and dusty teal designs. The optimized files are in `public/media`.

@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import dns from 'node:dns/promises'
-import { Product, Content } from './models.js'
+import { Product, Content, Movement } from './models.js'
+import { sampleCategories, sampleProducts } from './sample-catalog.js'
 import { defaults, live } from './config.js'
 export async function connect(uri, options = {}) {
   if (!uri) throw new Error('MONGODB_URI must point to a MongoDB replica set.')
@@ -22,129 +23,80 @@ export async function connect(uri, options = {}) {
     { upsert: true },
   )
 }
-export async function seedDemo() {
-  if (live())
-    throw new Error('Sample catalog is only available in development.')
-  if (await Content.exists({ _id: 'demo-seed-v1' })) return
-  const records = [
-    [
-      'Sage Embroidered Kurta',
-      'Women',
-      'Everyday Edit',
-      'Cotton lawn',
-      'Sage',
-      'sage',
-      4250,
-      0,
-    ],
-    [
-      'Ivory Classic Kurta',
-      'Men',
-      'Everyday Edit',
-      'Cotton',
-      'Ivory',
-      'ivory',
-      3850,
-      0,
-    ],
-    [
-      'Meher Three-Piece Suit',
-      'Festive',
-      'Festive Edit',
-      'Cambric',
-      'Terracotta',
-      'rust',
-      7950,
-      8950,
-    ],
-    [
-      'Indigo Printed Lawn',
-      'Unstitched',
-      'Heritage Edit',
-      'Lawn',
-      'Indigo',
-      'indigo',
-      3450,
-      0,
-    ],
-  ]
-  for (const [
-    name,
-    category,
-    collection,
-    fabric,
-    color,
-    image,
-    price,
-    original,
-  ] of records) {
-    const slug = name.toLowerCase().replaceAll(' ', '-')
-    await Product.updateOne(
-      { slug },
+export async function installSampleCatalog({ demoCheckout = false } = {}) {
+  if (demoCheckout && live())
+    throw new Error('Demo checkout requires a development database.')
+  const marker = 'sample-catalog-v2'
+  if (await Content.exists({ _id: marker })) return
+  await mongoose.connection.transaction(async (session) => {
+    if (await Content.exists({ _id: marker }).session(session)) return
+    const legacy = await Content.exists({ _id: 'demo-seed-v1' }).session(
+      session,
+    )
+    for (const sample of sampleProducts) {
+      const existing = await Product.findOne({ slug: sample.slug }).session(
+        session,
+      )
+      if (existing) {
+        if (legacy && existing.demo) {
+          existing.catalogSample = true
+          await existing.save({ session })
+        }
+        continue
+      }
+      await Product.create([sample], { session })
+      await Movement.insertMany(
+        sample.variants.map((v) => ({
+          sku: v.sku,
+          delta: v.physical,
+          reserved: 0,
+          kind: 'Opening sample stock',
+          actor: 'sample-catalog',
+          ref: sample.slug,
+        })),
+        { session },
+      )
+    }
+    await Content.updateOne(
+      { _id: 'store', 'data.categories': { $size: 0 } },
       {
-        $setOnInsert: {
-          slug,
-          name,
-          category,
-          collection,
-          fabric,
-          brand: 'SITARAZ',
-          price: price * 100,
-          original: original * 100,
-          images: ['/media/' + image + '.webp'],
-          demo: true,
-          published: true,
-          featured: true,
-          description:
-            'A ' +
-            color.toLowerCase() +
-            ' ' +
-            fabric.toLowerCase() +
-            ' design from the ' +
-            collection +
-            '.',
-          care: 'Gentle cold wash with similar colours.',
-          stitching: category === 'Unstitched' ? 'Unstitched' : 'Ready to wear',
-          variants: (category === 'Unstitched'
-            ? ['Unstitched']
-            : ['S', 'M', 'L', 'XL']
-          ).map((size) => ({
-            sku: image.toUpperCase() + '-' + size,
-            size,
-            color,
-            physical: 8,
-            reserved: 0,
-            damaged: 0,
-          })),
+        $set: { 'data.categories': sampleCategories },
+      },
+      { session },
+    )
+    await Content.updateOne(
+      { _id: 'store', 'data.featuredImage': '', 'data.featuredCollection': '' },
+      {
+        $set: {
+          'data.featuredImage': '/media/rust.webp',
+          'data.featuredCollection': 'Festive Edit',
         },
       },
-      { upsert: true },
+      { session },
     )
-  }
-  await Content.updateOne(
-    { _id: 'store', 'data.categories': { $size: 0 } },
-    {
-      $set: {
-        'data.categories': records.map((r) => ({
-          name: r[1],
-          image: '/media/' + r[5] + '.webp',
-        })),
-        'data.cod': true,
-        'data.shipping': 20000,
-        'data.freeOver': 600000,
-        'data.featuredImage': '/media/rust.webp',
-        'data.featuredCollection': 'Festive Edit',
-        'data.sizeGuide':
-          'Sample ready-to-wear chest measurements in inches: S 36, M 38, L 40, XL 42.',
-        'data.announcement': 'THE HERITAGE EDIT  ·  EXPLORE THE COLLECTION',
-      },
-    },
-  )
-  await Content.updateOne(
-    { _id: 'demo-seed-v1' },
-    { $set: { data: { installed: true } } },
-    { upsert: true },
-  )
+    if (demoCheckout && !legacy) {
+      await Content.updateOne(
+        { _id: 'store' },
+        {
+          $set: {
+            'data.cod': true,
+            'data.shipping': 20000,
+            'data.freeOver': 600000,
+            'data.sizeGuide':
+              'Sample ready-to-wear chest measurements in inches: S 36, M 38, L 40, XL 42.',
+            'data.announcement': 'THE HERITAGE EDIT  ·  EXPLORE THE COLLECTION',
+          },
+        },
+        { session },
+      )
+    }
+    await Content.create([{ _id: marker, data: { installedAt: new Date() } }], {
+      session,
+    })
+  })
+}
+export async function seedDemo() {
+  return installSampleCatalog({ demoCheckout: true })
 }
 export async function settings(session) {
   const row = await Content.findById('store')
