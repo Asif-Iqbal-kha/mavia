@@ -992,6 +992,15 @@ button.dark {
 .prose {
   white-space: pre-line;
 }
+.about-story {
+  line-height: 1.7;
+}
+.about-story h2 {
+  margin-top: 2rem;
+}
+.about-story a {
+  text-decoration: underline;
+}
 video {
   max-width: 100%;
 }

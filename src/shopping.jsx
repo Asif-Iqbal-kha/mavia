@@ -190,7 +190,8 @@ export function Home() {
           return (
             <section className="intro wrap" key={key}>
               <h2>About SITARAZ</h2>
-              <p>{s.about}</p>
+              <p>{s.about.split('\n\n')[0]}</p>
+              <Link to="/pages/about">More about SITARAZ</Link>
             </section>
           )
         if (key === 'newsletter') return <Newsletter key={key} />
@@ -664,7 +665,25 @@ export function Info() {
     <div className="narrow page">
       <Crumb name={names[page]} />
       <h1>{names[page]}</h1>
-      {page === 'contact' ? (
+      {page === 'about' ? (
+        <article className="about-story">
+          {s.about?.split(/\n\s*\n/).map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+          <p><strong>SITARAZ – Your Style, Your Identity.</strong></p>
+          <h2>For More Information</h2>
+          <strong>SITARAZ Clothing</strong>
+          <ul>
+            <li>Call: <a href="tel:+923496541743">0349-6541743</a></li>
+            {s.email && <li>Email: <a href={'mailto:' + s.email}>{s.email}</a></li>}
+            {s.whatsapp && <li>WhatsApp: <a href={'https://wa.me/' + s.whatsapp.replace('+', '')}>{s.whatsapp === '+923496541743' ? '0349-6541743' : s.whatsapp}</a></li>}
+            <li>Online Store: Available 24/7</li>
+            <li>Physical Store: Mardan, Pakistan</li>
+          </ul>
+          <h3>Customer Support</h3>
+          <p>Our online store is open 24/7 for shopping and orders. For any questions, orders, or assistance, feel free to contact us.</p>
+          <p>We're always happy to help!</p>
+          <p><strong>SITARAZ – Your Style, Your Identity.</strong></p>
+        </article>
+      ) : page === 'contact' ? (
         <>
           {s.email && (
             <p>
