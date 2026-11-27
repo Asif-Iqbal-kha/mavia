@@ -141,7 +141,10 @@ try {
   await page.getByLabel('Fulfillment').selectOption('Confirmed')
   await page.getByRole('button', { name: 'Save changes' }).click()
   await page.getByText('Changes saved', { exact: true }).waitFor()
-  await page.goto(url + '/admin/products')
+  const sidebar = page.locator('.admin aside')
+  await sidebar.getByRole('link', { name: 'Dashboard & reports' }).click()
+  await page.getByRole('heading', { name: 'Sales trend' }).waitFor()
+  await sidebar.getByRole('link', { name: 'Products', exact: true }).click()
   await page.getByRole('button', { name: 'New product', exact: true }).waitFor()
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 850 })

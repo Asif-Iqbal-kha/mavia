@@ -1123,11 +1123,15 @@ function Reports({ data, range, setRange }) {
   )
 }
 export default function Admin() {
-  const { user, refresh, notify } = useStore(),
+  const { user } = useStore(),
     loc = useLocation(),
     tab =
       loc.pathname.split('/')[2] ||
-      Object.keys(labels).find((k) => user?.permissions.includes(k)),
+      Object.keys(labels).find((k) => user?.permissions.includes(k))
+  return <AdminSection key={tab} tab={tab} />
+}
+function AdminSection({ tab }) {
+  const { user, refresh, notify } = useStore(),
     [data, setData] = useState(null),
     [err, setErr] = useState(''),
     [version, setVersion] = useState(0),
