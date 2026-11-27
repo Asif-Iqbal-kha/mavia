@@ -451,7 +451,7 @@ header {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, #1e160e4d 0%, transparent 62%);
+  background: linear-gradient(90deg, #251811a8, #25181148 37%, transparent 65%);
 }
 .hero-inner {
   width: 100%;
@@ -470,31 +470,53 @@ header {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.35rem;
+  font-size: .67rem;
+  letter-spacing: .19em;
+  color: #f5e6d1;
 }
 .hero-label i {
-  width: 32px;
+  width: 24px;
   height: 1px;
   background: currentColor;
 }
 .hero h1 {
-  font-size: clamp(3.7rem, 5.55vw, 6.25rem);
-  line-height: 0.96;
+  font-family: Baskerville, 'Times New Roman', serif;
+  font-size: clamp(4.5rem, 6.8vw, 7.2rem);
+  line-height: .85;
   letter-spacing: -0.048em;
-  margin-bottom: 1rem;
+  max-width: 12ch;
+  text-wrap: balance;
+  margin-bottom: 1.25rem;
 }
 .hero h1 em {
+  display: block;
+  margin: .09em 0 0 .67em;
+  color: #f8e6ce;
+  font-size: .72em;
+  line-height: 1;
   font-weight: 400;
 }
 .hero p {
-  max-width: 370px;
-  line-height: 1.45;
+  max-width: 34ch;
+  text-wrap: pretty;
+  line-height: 1.55;
   color: #f8f2e7;
   margin-bottom: 1.45rem;
 }
-.hero .btn {
-  border: none;
-  padding: 0.85rem 1.55rem;
+.hero-shop {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 44px;
+  border-bottom: 1px solid currentColor;
+  color: #fffaf2;
+  font-size: .87rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.hero-shop:is(:hover, :focus-visible) svg {
+  transform: translateX(3px);
 }
 .light {
   background: #fffdf7;
@@ -1114,16 +1136,18 @@ video {
     object-position: center 35%;
   }
   .hero:before {
-    background: linear-gradient(0deg, #21180fbd, transparent 76%);
+    background: linear-gradient(0deg, #261811ed, #26181176 43%, transparent 80%);
   }
   .hero-inner {
-    padding: 1.9rem var(--pad) 2.7rem;
+    margin: auto auto 0;
+    padding: 1.9rem var(--pad) 2rem;
   }
   .hero h1 {
-    font-size: 3.65rem;
+    font-size: clamp(3.9rem, 15vw, 5.15rem);
   }
   .hero p {
-    max-width: 245px;
+    max-width: min(30ch, 83%);
+    margin-bottom: .6rem;
     font-size: 0.93rem;
   }
   .hero-label {

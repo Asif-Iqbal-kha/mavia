@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom'
-import { Heart, SlidersHorizontal, ZoomIn } from 'lucide-react'
+import { ArrowRight, Heart, SlidersHorizontal, ZoomIn } from 'lucide-react'
 import {
   useStore,
   Card,
@@ -87,10 +87,14 @@ export function Home() {
             <i />
             {s.kicker}
           </div>
-          <h1>{s.title}</h1>
+          <h1>
+            {s.title === 'Meher in Rust' ? (
+              <>Meher <em>in Rust</em></>
+            ) : s.title}
+          </h1>
           <p>{s.subtitle}</p>
-          <Link className="btn light" to="/shop">
-            Shop all styles
+          <Link className="hero-shop" to="/shop">
+            Shop all styles <ArrowRight size={17} strokeWidth={1.5} aria-hidden="true" />
           </Link>
         </div>
         {demo && <small className="photo-caption">Campaign preview</small>}
