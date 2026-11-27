@@ -310,6 +310,26 @@ function Footer() {
     </footer>
   )
 }
+function WhatsAppChat() {
+  const { settings, products } = useStore()
+  const { pathname } = useLocation()
+  const number = settings.whatsapp?.replace(/\D/g, '')
+  if (!number || pathname.startsWith('/admin')) return null
+  const item = products.find(p => pathname === '/products/' + p.slug)
+  const message = item
+    ? `Assalamualaikum! I'd like to ask about the ${item.name}. ${window.location.origin}/products/${item.slug}`
+    : "Assalamualaikum! I'd like some help shopping at SITARAZ Clothing."
+  return (
+    <a className="whatsapp-chat" href={`https://wa.me/${number}?text=${encodeURIComponent(message)}`}
+      target="_blank" rel="noopener noreferrer" aria-label="Chat with SITARAZ on WhatsApp"
+      title="Chat with SITARAZ on WhatsApp">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <path fill="none" stroke="currentColor" strokeWidth="2" d="M27.8 15.6a11.9 11.9 0 0 1-17.6 10.5L4 27.8l1.7-6.1a11.9 11.9 0 1 1 22.1-6.1Z" />
+        <path fill="currentColor" d="M11.3 8.9c-.4 0-.8.1-1.1.5-.5.6-1.1 1.4-1 2.8.1 2.2 2 4.8 4.3 6.8 1.8 1.6 4.5 2.9 6.2 3 1.2.1 2.7-.7 3-1.8.2-.6.3-1.3.1-1.5l-3.1-1.5c-.3-.1-.5 0-.7.3l-1 1.1c-.2.2-.4.3-.8.1-2.1-.9-3.7-2.2-4.9-4.2-.2-.3-.1-.5.1-.7l.9-1.2c.2-.3.2-.5.1-.8l-1.2-2.7c-.2-.4-.6-.3-.9-.3Z" />
+      </svg>
+    </a>
+  )
+}
 function App() {
   return (
     <Provider>
@@ -338,6 +358,7 @@ function App() {
         </Suspense>
       </main>
       <Footer />
+      <WhatsAppChat />
     </Provider>
   )
 }
