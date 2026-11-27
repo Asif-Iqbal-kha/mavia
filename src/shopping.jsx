@@ -83,10 +83,7 @@ export function Home() {
           />
         </picture>
         <div className="hero-inner">
-          <div className="eyebrow hero-label">
-            <i />
-            {s.kicker}
-          </div>
+          <div className="eyebrow hero-label">{s.kicker}</div>
           <h1>
             {s.title === 'Meher in Rust' ? (
               <>Meher <em>in Rust</em></>
