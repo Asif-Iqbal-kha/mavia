@@ -53,7 +53,7 @@ function MobileMenu({ products, categories, count, close, search }) {
       onCancel={close} onClick={e => { if (e.target.closest('a')) close() }}>
       <div className="mobile-menu-head">
         <button className="icon" aria-label="Close menu" onClick={close}><X /></button>
-        <Link to="/"><img src="/media/sitaraz-wordmark.png" width="108" alt="SITARAZ Clothing" /></Link>
+        <Link to="/"><img src="/media/sitaraz-wordmark.webp" width="108" alt="SITARAZ Clothing" /></Link>
         <button className="icon menu-search" aria-label="Search products" onClick={search}><Search /></button>
         <Link className="icon" aria-label="My account" to="/account"><UserRound /></Link>
         <Link className="icon" aria-label={'Shopping bag, ' + count + ' items'} to="/bag"><ShoppingBag /></Link>
@@ -146,7 +146,7 @@ function Header() {
           <img
             width="128"
             height="43"
-            src="/media/sitaraz-wordmark.png"
+            src="/media/sitaraz-wordmark.webp"
             alt="SITARAZ Clothing"
           />
         </Link>
@@ -257,7 +257,7 @@ function Footer() {
       <div className="footer-grid">
         <div>
           <img
-            src="/media/sitaraz-wordmark.png"
+            src="/media/sitaraz-wordmark.webp"
             alt="SITARAZ Clothing"
             width="142"
           />

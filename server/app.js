@@ -82,11 +82,12 @@ export function makeApp() {
     res.json(await paymentLink(req.params.ref, req.owner)),
   )
   app.get('/api/bootstrap', async (req, res) => {
-    const { rolePermissions, shippingRules, ...cfg } = await settings()
-    const [products, user] = await Promise.all([
+    const [store, products, user] = await Promise.all([
+      settings(),
       Product.find(browsable()).sort({ createdAt: -1 }),
       userView(req.user),
     ])
+    const { rolePermissions, shippingRules, ...cfg } = store
     res.json({
       settings: {
         ...cfg,

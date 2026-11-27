@@ -370,7 +370,7 @@ export function Details() {
 function Product({ p }) {
   const {
       cart,
-      refresh,
+      updateCart,
       wish,
       wishlist,
       settings: s,
@@ -415,12 +415,11 @@ function Product({ p }) {
     }
     setBusy(true)
     try {
-      await api('/cart', 'PUT', {
+      await updateCart({
         product: p._id,
         sku: variant.sku,
         qty: qty + (cart.find((l) => l.sku === variant.sku)?.qty || 0),
       })
-      await refresh()
       buy ? navigate('/checkout') : notify('Added to your bag')
     } catch (e) {
       setError(e.message)

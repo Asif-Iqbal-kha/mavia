@@ -38,11 +38,9 @@ const cartInput = z.object({
 })
 commerce.put('/cart', async (req, res) => {
   const d = cartInput.parse(req.body)
-  await mongoose.connection.transaction(async (tx) => {
+  const cart = await mongoose.connection.transaction(async (tx) => {
     const basket = await freshBasket(req, tx)
-    basket.cart = basket.cart.filter(
-      (i) => !(String(i.product) === d.product && i.sku === d.sku),
-    )
+    const index = basket.cart.findIndex(i => String(i.product) === d.product && i.sku === d.sku)
     if (d.qty) {
       const p = await Product.findOne({
           _id: d.product,
@@ -54,13 +52,17 @@ commerce.put('/cart', async (req, res) => {
           409,
           'This quantity is unavailable. Please choose a different quantity or size.',
         )
-      if (basket.cart.length >= 50)
+      if (index < 0 && basket.cart.length >= 50)
         fail(400, 'Your bag can hold 50 different variants.')
-      basket.cart.push(d)
+      if (index < 0) basket.cart.push(d)
+      else basket.cart[index].qty = d.qty
+    } else if (index >= 0) {
+      basket.cart.splice(index, 1)
     }
     await basket.save({ session: tx })
+    return basket.cart.toObject()
   })
-  res.json({ ok: true })
+  res.json({ ok: true, cart })
 })
 commerce.put('/wishlist', async (req, res) => {
   const d = z
@@ -84,11 +86,13 @@ const quoteInput = z.object({
 async function quote(cart, d, tx) {
   const cfg = await settings(tx)
   const items = []
+  const products = await Product.find({
+    _id: { $in: cart.map(line => line.product) },
+    ...published(),
+  }).session(tx)
+  const byId = new Map(products.map(p => [p.id, p]))
   for (const line of cart) {
-    const p = await Product.findOne({
-      _id: line.product,
-      ...published(),
-    }).session(tx)
+    const p = byId.get(String(line.product))
     const v = p?.variants.find((v) => v.sku === line.sku)
     if (!v || available(v) < line.qty)
       fail(

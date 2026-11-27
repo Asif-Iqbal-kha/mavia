@@ -526,7 +526,7 @@ function Orders({ rows, reload }) {
       <>
         <button onClick={() => setRef('')}>Back to orders</button>
         <div className="printable">
-          <img className="print-logo" src="/media/sitaraz-wordmark.png" alt="SITARAZ Clothing" width="150" />
+          <img className="print-logo" src="/media/sitaraz-wordmark.webp" alt="SITARAZ Clothing" width="150" />
           <h2>
             {print || 'Order'} {o.ref}
           </h2>
@@ -1032,7 +1032,7 @@ function Reports({ data, range, setRange }) {
   }
   return (
     <div className="report printable">
-      <img className="print-logo" src="/media/sitaraz-wordmark.png" alt="SITARAZ Clothing" width="150" />
+      <img className="print-logo" src="/media/sitaraz-wordmark.webp" alt="SITARAZ Clothing" width="150" />
       <form
         className="admin-tools"
         onSubmit={(e) => {

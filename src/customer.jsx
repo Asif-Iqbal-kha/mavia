@@ -50,13 +50,14 @@ function Summary({ q, children }) {
   )
 }
 export function Bag() {
-  const { cart, products, refresh } = useStore(),
+  const { cart, products, updateCart } = useStore(),
     [q, setQ] = useState(null),
     [error, setError] = useState(''),
     [code, setCode] = useState(sessionStorage.getItem('coupon') || ''),
     [coupon, setCoupon] = useState(code),
     [busy, setBusy] = useState(false)
   useEffect(() => {
+    if (!cart.length) return
     let current = true
     setQ(null)
     api('/quote', 'POST', { coupon })
@@ -76,12 +77,11 @@ export function Bag() {
   async function update(line, n) {
     setBusy(true)
     try {
-      await api('/cart', 'PUT', {
+      await updateCart({
         product: line.product,
         sku: line.sku,
         qty: n,
       })
-      await refresh()
     } catch (e) {
       setError(e.message)
     } finally {
@@ -216,20 +216,24 @@ export function Checkout() {
     return key
   })
   useEffect(() => {
-    let keep = true
+    if (!cart.length) return
+    const controller = new AbortController()
     setQ(null)
-    api('/quote', 'POST', { coupon, province, city })
+    const timer = setTimeout(() => {
+      api('/quote', 'POST', { coupon, province, city }, controller.signal)
       .then((v) => {
-        if (keep) {
+        if (!controller.signal.aborted) {
           setQ(v)
           setErr('')
         }
       })
       .catch((e) => {
-        if (keep) setErr(e.message)
+        if (!controller.signal.aborted) setErr(e.message)
       })
+    }, city ? 220 : 0)
     return () => {
-      keep = false
+      clearTimeout(timer)
+      controller.abort()
     }
   }, [coupon, province, city, cart])
   async function submit(e) {

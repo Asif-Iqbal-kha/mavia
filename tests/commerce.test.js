@@ -81,16 +81,13 @@ test('catalog, newsletter consent, guest bag and wishlist persist across registr
       .status,
     200,
   )
-  assert.equal(
-    (
-      await shopper('/cart', 'PUT', {
-        product: product.id,
-        sku: product.variants[0].sku,
-        qty: 2,
-      })
-    ).status,
-    200,
-  )
+  const added = await shopper('/cart', 'PUT', {
+    product: product.id,
+    sku: product.variants[0].sku,
+    qty: 2,
+  })
+  assert.equal(added.status, 200)
+  assert.equal(added.body.cart[0].qty, 2)
   assert.equal(
     (
       await shopper('/auth/register', 'POST', {

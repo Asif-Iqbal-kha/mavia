@@ -15,13 +15,16 @@ export const useStore = () => useContext(Store)
 export const price = (n) =>
   'PKR ' +
   ((n || 0) / 100).toLocaleString('en-PK', { maximumFractionDigits: 2 })
-export async function api(path, method = 'GET', body) {
+export async function api(path, method = 'GET', body, signal) {
   const r = await fetch('/api' + path, {
     method,
+    signal,
     credentials: 'same-origin',
     headers: body ? { 'content-type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
   })
+  if (!r.headers.get('content-type')?.includes('application/json'))
+    throw new Error('The store could not complete this request. Please try again.')
   const data = await r.json()
   if (!r.ok) throw new Error(data.error || 'Request failed. Please try again.')
   return data
@@ -48,14 +51,29 @@ export function Provider({ children }) {
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setMessage(''), 3500)
   }
+  async function updateCart(line) {
+    const { cart } = await api('/cart', 'PUT', line)
+    if (!cart) return refresh()
+    setData(current => current.user?.id === data.user?.id ? { ...current, cart } : current)
+  }
+  const pendingWishes = useRef(new Set())
   async function wish(p) {
+    if (pendingWishes.current.has(p._id)) return
+    pendingWishes.current.add(p._id)
     const saved = !data.wishlist.includes(p._id)
     try {
       await api('/wishlist', 'PUT', { product: p._id, saved })
-      await refresh()
+      setData(current => {
+        if (current.user?.id !== data.user?.id) return current
+        const wishlist = current.wishlist.filter(id => id !== p._id)
+        if (saved) wishlist.push(p._id)
+        return { ...current, wishlist }
+      })
       notify(saved ? 'Saved to your wishlist' : 'Removed from wishlist')
     } catch (e) {
       notify(e.message)
+    } finally {
+      pendingWishes.current.delete(p._id)
     }
   }
   if (!data)
@@ -63,8 +81,8 @@ export function Provider({ children }) {
       <main className="loading">
         <div className="loading-signature">
           <div className="loading-art" role="img" aria-label="SITARAZ Clothing">
-            <img className="loading-emblem" src="/media/sitaraz-wordmark.png" alt="" />
-            <img className="loading-name" src="/media/sitaraz-wordmark.png" alt="" />
+            <img className="loading-emblem" src="/media/sitaraz-wordmark.webp" alt="" />
+            <img className="loading-name" src="/media/sitaraz-wordmark.webp" alt="" />
           </div>
           <div className="loading-caption">
             <p role="status">{error || 'Opening the collection…'}</p>
@@ -78,7 +96,7 @@ export function Provider({ children }) {
       </main>
     )
   return (
-    <Store.Provider value={{ ...data, refresh, wish, notify }}>
+    <Store.Provider value={{ ...data, refresh, updateCart, wish, notify }}>
       {children}
       <div role="status" className={message ? 'toast' : 'sr'}>
         {message && (
