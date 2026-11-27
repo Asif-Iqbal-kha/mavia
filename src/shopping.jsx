@@ -87,20 +87,10 @@ export function Home() {
             <i />
             {s.kicker}
           </div>
-          <h1>
-            {s.title === 'The Heritage Edit' ? (
-              <>
-                The Heritage
-                <br />
-                <em>Edit</em>
-              </>
-            ) : (
-              s.title
-            )}
-          </h1>
+          <h1>{s.title}</h1>
           <p>{s.subtitle}</p>
           <Link className="btn light" to="/shop">
-            Explore collection
+            Shop all styles
           </Link>
         </div>
         {demo && <small className="photo-caption">Campaign preview</small>}

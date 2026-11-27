@@ -37,10 +37,10 @@ export const statuses = [
   'Returned',
 ]
 export const defaults = {
-  title: 'The Heritage Edit',
-  kicker: 'THE SIGNATURE COLLECTION',
+  title: 'Meher in Rust',
+  kicker: 'FESTIVE READY-TO-WEAR',
   subtitle:
-    'Embroidered silhouettes, considered details, and a sense of occasion.',
+    'Pale floral embroidery on rust cambric. A matching dupatta completes the three-piece.',
   hero: '/media/hero.webp',
   mobileHero: '',
   announcement: 'SITARAZ CLOTHING  ·  EST. 2020',

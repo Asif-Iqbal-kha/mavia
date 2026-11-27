@@ -36,7 +36,7 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(url)
-  await page.getByRole('heading', { name: 'The Heritage Edit' }).waitFor()
+  await page.getByRole('heading', { name: 'Meher in Rust' }).waitFor()
   const ticker = page.getByRole('region', {
     name: 'Store news and latest products',
   })
@@ -82,11 +82,11 @@ try {
   await page.waitForURL(url + productPath)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto(url)
-  await page.getByRole('heading', { name: 'The Heritage Edit' }).waitFor()
+  await page.getByRole('heading', { name: 'Meher in Rust' }).waitFor()
   await mkdir('test-results', { recursive: true })
   await page.screenshot({ path: 'test-results/home-desktop.png' })
   await page
-    .getByRole('link', { name: 'Explore collection', exact: true })
+    .getByRole('link', { name: 'Shop all styles', exact: true })
     .click()
   await page.getByRole('button', { name: 'Filters', exact: true }).click()
   await page.getByLabel('fabric', { exact: true }).selectOption('Cotton lawn')
@@ -149,7 +149,7 @@ try {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 850 })
     await page.goto(url)
-    await page.getByRole('heading', { name: 'The Heritage Edit' }).waitFor()
+    await page.getByRole('heading', { name: 'Meher in Rust' }).waitFor()
     assert.equal(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
