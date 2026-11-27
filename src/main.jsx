@@ -91,9 +91,9 @@ function Header() {
         <Link className="brand" to="/">
           <img
             width="128"
-            height="41"
-            src="/media/sitaraz-logo.jpg"
-            alt="SITARAZ Clothing, established 2020"
+            height="43"
+            src="/media/sitaraz-wordmark.png"
+            alt="SITARAZ Clothing"
           />
         </Link>
         <div className="tools">
@@ -208,7 +208,7 @@ function Footer() {
       <div className="footer-grid">
         <div>
           <img
-            src="/media/sitaraz-logo.jpg"
+            src="/media/sitaraz-wordmark.png"
             alt="SITARAZ Clothing"
             width="142"
           />

@@ -61,7 +61,7 @@ export function Provider({ children }) {
   if (!data)
     return (
       <main className="loading">
-        <img src="/media/sitaraz-logo.jpg" alt="SITARAZ Clothing" />
+        <img src="/media/sitaraz-wordmark.png" alt="SITARAZ Clothing" />
         <p role="status">{error || 'Opening the collection…'}</p>
         {error && (
           <button onClick={() => refresh().catch((e) => setError(e.message))}>

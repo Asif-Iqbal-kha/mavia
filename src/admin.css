@@ -137,7 +137,13 @@ td button {
     grid-template-columns: 1fr 1fr;
   }
 }
+.print-logo {
+  display: none;
+}
 @media print {
+  .print-logo {
+    display: block;
+  }
   body * {
     visibility: hidden;
   }

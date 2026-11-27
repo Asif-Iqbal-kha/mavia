@@ -232,6 +232,7 @@ export function serveBuild(app) {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'SITARAZ Clothing',
+      logo: new URL('/media/sitaraz-wordmark.png', url).href,
       url: publicOrigin(),
     }
     if (match) {
@@ -268,6 +269,8 @@ export function serveBuild(app) {
       )
     )
       status = 404
+    if (structured['@type'] === 'Organization')
+      meta += '<meta property="og:image" content="' + esc(structured.logo) + '">'
     if (
       /^\/(admin|account|checkout|confirmation|bag|wishlist|track-order)/.test(
         req.path,
