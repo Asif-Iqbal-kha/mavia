@@ -33,6 +33,9 @@ app.use((req, res, next) => {
   next()
 })
 app.use(async (req, res, next) => {
+  // Only the API, sitemap and product metadata read MongoDB while serving a page.
+  if (['GET', 'HEAD'].includes(req.method) &&
+      !/^\/(?:api(?:\/|$)|products\/|sitemap\.xml\/?$)/i.test(req.path)) return next()
   try {
     await databaseReady()
     next()

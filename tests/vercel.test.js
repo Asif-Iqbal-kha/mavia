@@ -18,6 +18,7 @@ test('Vercel function initializes once under concurrent traffic and preserves ro
   const route = (path) =>
     base + '/api/store?__store_path=' + encodeURIComponent(path)
   try {
+    assert.equal((await fetch(route('robots.txt'))).status, 200)
     assert.equal((await fetch(route('api/health'))).status, 503)
     process.env.MONGODB_URI = db.getUri('sitaraz_vercel')
     const results = await Promise.all([

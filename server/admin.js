@@ -155,12 +155,13 @@ admin.post(
     res.json({ url: '/uploads/' + file })
   },
 )
-admin.get('/inventory', permit('inventory'), async (req, res) =>
-  res.json({
-    products: await Product.find().select('name variants lowStock cost'),
-    movements: await Movement.find().sort({ createdAt: -1 }).limit(200),
-  }),
-)
+admin.get('/inventory', permit('inventory'), async (req, res) => {
+  const [products, movements] = await Promise.all([
+    Product.find().select('name variants lowStock cost'),
+    Movement.find().sort({ createdAt: -1 }).limit(200),
+  ])
+  res.json({ products, movements })
+})
 admin.post('/inventory', permit('inventory'), async (req, res) => {
   const d = z
     .object({
@@ -406,11 +407,14 @@ admin.get('/reports', permit('reports'), async (req, res) => {
         new Date(range.to + 'T00:00:00+05:00').getTime() + 86400000,
       )
   }
-  const orders = await Order.find(filter).lean(),
-    products = await Product.find(live() ? { demo: { $ne: true } } : {}).lean()
+  const [orders, products, customers] = await Promise.all([
+    Order.find(filter).select('createdAt status payment subtotal discount refunded shipping tax total method items.name items.category items.qty items.price items.cost').lean(),
+    Product.find(live() ? { demo: { $ne: true } } : {}).select('variants cost lowStock').lean(),
+    User.countDocuments({ role: 'Customer' }),
+  ])
   const r = {
     orders: orders.length,
-    customers: await User.countDocuments({ role: 'Customer' }),
+    customers,
     pending: 0,
     delivered: 0,
     cancelled: 0,
@@ -430,15 +434,16 @@ admin.get('/reports', permit('reports'), async (req, res) => {
     categories: {},
     payments: {},
   }
-  const day = (d) =>
-    new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' })
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' })
+  const today = day.format(Date.now())
   for (const p of products)
     for (const v of p.variants) {
       r.valuation += (v.physical - v.damaged) * (p.cost || 0)
       if (available(v) <= p.lowStock) r.low.push(v.sku)
     }
   for (const o of orders) {
-    if (day(o.createdAt) === day(Date.now())) r.today++
+    const date = day.format(o.createdAt)
+    if (date === today) r.today++
     const key = o.status.toLowerCase()
     if (['pending', 'delivered', 'cancelled', 'returned'].includes(key))
       r[key]++
@@ -452,7 +457,6 @@ admin.get('/reports', permit('reports'), async (req, res) => {
     const net = o.subtotal - o.discount - o.refunded
     r.net += net
     r.profit += net - o.items.reduce((s, i) => s + i.qty * i.cost, 0)
-    const date = day(o.createdAt)
     r.days[date] = (r.days[date] || 0) + net
     r.payments[o.method] = (r.payments[o.method] || 0) + o.total - o.refunded
     for (const i of o.items) {

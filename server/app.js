@@ -14,7 +14,7 @@ import {
   Order,
   publicProduct,
 } from './models.js'
-import { auth, identity, signed, userView } from './auth.js'
+import { auth, identity, loadIdentity, signed, userView } from './auth.js'
 import { commerce, published, browsable } from './commerce.js'
 import { admin } from './admin.js'
 import { settings } from './database.js'
@@ -77,15 +77,11 @@ export function makeApp() {
   })
   app.get('/api/health', (req, res) => res.json({ ok: true }))
   app.post('/api/payments/safepay/webhook', receivePayment)
-  app.use('/api', identity)
-  app.post('/api/payments/:ref/start', async (req, res) =>
-    res.json(await paymentLink(req.params.ref, req.owner)),
-  )
   app.get('/api/bootstrap', async (req, res) => {
     const [store, products, user] = await Promise.all([
       settings(),
       Product.find(browsable()).sort({ createdAt: -1 }),
-      userView(req.user),
+      loadIdentity(req, res).then(() => userView(req.user)),
     ])
     const { rolePermissions, shippingRules, ...cfg } = store
     res.json({
@@ -101,6 +97,10 @@ export function makeApp() {
       demo: !live(),
     })
   })
+  app.use('/api', identity)
+  app.post('/api/payments/:ref/start', async (req, res) =>
+    res.json(await paymentLink(req.params.ref, req.owner)),
+  )
   const forms = requestLimit('forms', {
     windowMs: 900000,
     limit: 50,

@@ -19,7 +19,7 @@ const writeCookie = (res, token) =>
     path: '/',
     maxAge: 1000 * 86400 * 30,
   })
-export async function identity(req, res, next) {
+export async function loadIdentity(req, res) {
   const token = req.headers.cookie
     ?.split(';')
     .map((x) => x.trim())
@@ -42,6 +42,9 @@ export async function identity(req, res, next) {
   req.user = req.session.user && (await User.findById(req.session.user))
   req.basket = req.user || req.session
   req.owner = (req.user ? 'u:' : 's:') + req.basket.id
+}
+export async function identity(req, res, next) {
+  await loadIdentity(req, res)
   next()
 }
 export const signed = (req, res, next) =>
