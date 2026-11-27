@@ -37,6 +37,52 @@ try {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(url)
   await page.getByRole('heading', { name: 'The Heritage Edit' }).waitFor()
+  const ticker = page.getByRole('region', {
+    name: 'Store news and latest products',
+  })
+  const track = ticker.locator('.ticker-track')
+  const position = () =>
+    track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)
+  const start = await position()
+  await page.waitForFunction(
+    (x) =>
+      new DOMMatrix(
+        getComputedStyle(document.querySelector('.ticker-track')).transform,
+      ).m41 <
+      x - 2,
+    start,
+  )
+  await ticker.getByRole('button', { name: 'Pause product ticker' }).click()
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.ticker-track').getAnimations()[0]?.playState ===
+      'paused',
+  )
+  const stopped = await position()
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  )
+  assert.equal(await position(), stopped)
+  await ticker.getByRole('button', { name: 'Resume product ticker' }).click()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert.equal(
+    await track.evaluate((el) => getComputedStyle(el).animationName),
+    'none',
+  )
+  const firstProduct = ticker
+    .locator('.ticker-group')
+    .first()
+    .getByRole('link')
+    .first()
+  const productPath = await firstProduct.getAttribute('href')
+  await firstProduct.click()
+  await page.waitForURL(url + productPath)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto(url)
+  await page.getByRole('heading', { name: 'The Heritage Edit' }).waitFor()
   await mkdir('test-results', { recursive: true })
   await page.screenshot({ path: 'test-results/home-desktop.png' })
   await page

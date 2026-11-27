@@ -20,6 +20,7 @@ import {
   ChevronDown,
 } from 'lucide-react'
 import { Provider, useStore, NavReset, Empty } from './store'
+import { ProductTicker } from './ProductTicker'
 import { Home, Catalog, Details, Info } from './shopping'
 import { Bag, Checkout, Confirmation, Tracking, Account } from './customer'
 import './style.css'
@@ -71,9 +72,7 @@ function Header() {
   )
   return (
     <header>
-      {settings.announcement && (
-        <div className="announce">{settings.announcement}</div>
-      )}
+      <ProductTicker announcement={settings.announcement} products={products} />
       <div className="mast">
         <div className="mast-left">
           <button
