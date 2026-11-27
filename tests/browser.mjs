@@ -160,6 +160,12 @@ try {
     if (width === 390) {
       await page.screenshot({ path: 'test-results/home-mobile.png' })
       await page.getByRole('button', { name: 'Navigation menu' }).click()
+      const menu = page.getByRole('dialog', { name: 'Shop navigation' })
+      await menu.getByRole('button', { name: 'Men', exact: true }).click()
+      await menu.getByRole('link', { name: 'Everyday Edit', exact: true }).click()
+      assert.equal(await page.locator('.product-card').count(), 2)
+      assert.match(page.url(), /collections\/Men\?collection=Everyday/)
+      await page.getByRole('button', { name: 'Navigation menu' }).click()
       await page
         .getByRole('link', { name: 'Wishlist', exact: true })
         .first()

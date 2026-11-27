@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   BrowserRouter,
@@ -25,6 +25,60 @@ import { Home, Catalog, Details, Info } from './shopping'
 import { Bag, Checkout, Confirmation, Tracking, Account } from './customer'
 import './style.css'
 const Admin = lazy(() => import('./admin'))
+function MobileMenu({ products, categories, count, close, search }) {
+  const dialog = useRef(null)
+  const [selected, select] = useState('')
+  const names = [...new Set([...categories.map(c => c.name), ...products.map(p => p.category)].filter(Boolean))]
+  const category = names.includes(selected) ? selected : names[0]
+  const items = products.filter(p => p.category === category)
+  const path = category ? '/collections/' + encodeURIComponent(category) : '/shop'
+  useEffect(() => {
+    const el = dialog.current
+    el.showModal()
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      el.close()
+      document.body.style.overflow = previous
+    }
+  }, [])
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 651px)')
+    const resize = () => { if (desktop.matches) close() }
+    desktop.addEventListener('change', resize)
+    return () => desktop.removeEventListener('change', resize)
+  }, [close])
+  return (
+    <dialog ref={dialog} className="mobile-catalog" aria-label="Shop navigation"
+      onCancel={close} onClick={e => { if (e.target.closest('a')) close() }}>
+      <div className="mobile-menu-head">
+        <button className="icon" aria-label="Close menu" onClick={close}><X /></button>
+        <Link to="/"><img src="/media/sitaraz-wordmark.png" width="108" alt="SITARAZ Clothing" /></Link>
+        <button className="icon menu-search" aria-label="Search products" onClick={search}><Search /></button>
+        <Link className="icon" aria-label="My account" to="/account"><UserRound /></Link>
+        <Link className="icon" aria-label={'Shopping bag, ' + count + ' items'} to="/bag"><ShoppingBag /></Link>
+      </div>
+      <div className="mobile-departments" role="group" aria-label="Departments">
+        {names.map(n => <button key={n} aria-pressed={n === category} onClick={() => select(n)}>{n}</button>)}
+      </div>
+      <nav className="mobile-menu-list" aria-label={category || 'Shop'}>
+        {items.some(p => p.original > p.price) && <Link className="menu-offers" to={path + '?discount=1'}>Sale</Link>}
+        <Link to={path}>View all{category && ' · ' + category}</Link>
+        {items.map(p => <Link key={p._id} to={'/products/' + p.slug}>{p.name}</Link>)}
+        {items.some(p => p.collection) && <section>
+          <h2>Shop by collection</h2>
+          {[...new Set(items.map(p => p.collection).filter(Boolean))].map(c =>
+            <Link key={c} to={path + '?collection=' + encodeURIComponent(c)}>{c}</Link>)}
+        </section>}
+        <section><h2>Help</h2>
+          <Link to="/track-order">Track order</Link>
+          <Link to="/wishlist">Wishlist</Link>
+          <Link to="/pages/contact">Contact us</Link>
+        </section>
+      </nav>
+    </dialog>
+  )
+}
 function Header() {
   const { settings, products, cart, user } = useStore(),
     [panel, setPanel] = useState(''),
@@ -131,7 +185,9 @@ function Header() {
       <nav className="main-nav" aria-label="Shop">
         {nav}
       </nav>
-      {panel && (
+      {panel === 'menu' && <MobileMenu products={products} categories={cats} count={count}
+        close={() => setPanel('')} search={() => setPanel('search')} />}
+      {panel && panel !== 'menu' && (
         <div className="nav-panel">
           <button
             className="panel-close icon"
@@ -177,7 +233,7 @@ function Header() {
                 </div>
               )}
             </>
-          ) : panel === 'collections' ? (
+          ) : (
             <div className="suggestions">
               <Link to="/shop">Shop all</Link>
               {[
@@ -187,13 +243,6 @@ function Header() {
                   {c}
                 </Link>
               ))}
-            </div>
-          ) : (
-            <div className="suggestions">
-              {nav}
-              <Link to="/account">Account</Link>
-              <Link to="/wishlist">Wishlist</Link>
-              <Link to="/track-order">Track order</Link>
             </div>
           )}
         </div>

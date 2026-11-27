@@ -371,6 +371,66 @@ header {
 .sale {
   color: #b0261c;
 }
+.mobile-catalog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: white;
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.mobile-menu-head, .mobile-departments {
+  display: flex;
+  align-items: center;
+  padding-inline: .75rem;
+}
+.mobile-menu-head {
+  gap: .15rem;
+  min-height: 65px;
+}
+.menu-search { margin-left: auto; }
+.mobile-departments {
+  gap: .25rem;
+  justify-content: space-around;
+  flex-wrap: wrap;
+}
+.mobile-departments button {
+  border: 0;
+  background: transparent;
+  padding: .8rem .25rem;
+  font-size: .76rem;
+  text-transform: uppercase;
+}
+.mobile-departments button[aria-pressed=true] { font-weight: 750; }
+.mobile-menu-list {
+  padding: clamp(2.8rem, 8vh, 5rem) 8vw 3rem;
+  text-transform: uppercase;
+  font-size: .94rem;
+}
+.mobile-menu-list a {
+  display: block;
+  width: fit-content;
+  padding-block: .45rem;
+  line-height: 1.3;
+}
+.mobile-menu-list .menu-offers {
+  color: var(--red);
+  font-weight: 700;
+  margin-bottom: .65rem;
+}
+.mobile-menu-list section { margin-top: 2.6rem; }
+.mobile-menu-list h2 {
+  font: 600 .7rem/1.5 Interface, Arial, sans-serif;
+  letter-spacing: .07em;
+  margin: 0 0 .75rem;
+}
+.mobile-menu-list section:first-of-type a { font-weight: 600; }
 .nav-panel {
   position: absolute;
   top: 100%;
