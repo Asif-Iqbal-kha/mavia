@@ -112,6 +112,12 @@ export function Provider({ children }) {
     </Store.Provider>
   )
 }
+export function DiscountBadge({ product }) {
+  const { original, price } = product
+  if (!(original > price && price >= 0)) return null
+  const percent = Math.floor(((original - price) * 100) / original)
+  return <span className="discount-badge">{percent || '<1'}% OFF</span>
+}
 export function Card({ p }) {
   const { wish, wishlist } = useStore(),
     saved = wishlist.includes(p._id)
@@ -130,6 +136,7 @@ export function Card({ p }) {
             <img className="second" src={p.images[1]} alt="" loading="lazy" />
           )}
         </Link>
+        <DiscountBadge product={p} />
         <button
           className="save"
           aria-label={

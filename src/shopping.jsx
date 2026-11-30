@@ -4,6 +4,7 @@ import { ArrowRight, Heart, SlidersHorizontal, ZoomIn } from 'lucide-react'
 import {
   useStore,
   Card,
+  DiscountBadge,
   api,
   price,
   Crumb,
@@ -432,6 +433,7 @@ function Product({ p }) {
       <Crumb name={p.category + ' / ' + p.name} />
       <div className="detail">
         <div>
+          <div className="detail-photo">
           <button
             className="zoom"
             aria-label="Enlarge product image"
@@ -444,6 +446,8 @@ function Product({ p }) {
             />
             <ZoomIn />
           </button>
+          <DiscountBadge product={p} />
+          </div>
           {p.images.length > 1 && (
             <div className="thumbs">
               {p.images.map((i, n) => (

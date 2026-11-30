@@ -666,7 +666,7 @@ header {
 }
 .save {
   position: absolute;
-  right: 0.55rem;
+  left: 0.55rem;
   top: 0.55rem;
   border: 0;
   border-radius: 50%;
@@ -677,6 +677,20 @@ header {
 }
 .product-card {
   min-width: 0;
+}
+.detail-photo { position: relative; }
+.discount-badge {
+  position: absolute;
+  top: .55rem;
+  right: .55rem;
+  padding: .38rem .55rem;
+  background: #932e27;
+  color: white;
+  font-size: .69rem;
+  font-weight: 700;
+  letter-spacing: .045em;
+  line-height: 1;
+  pointer-events: none;
 }
 .product-card .meta {
   margin: 0.85rem 0 0.3rem;
@@ -1249,7 +1263,7 @@ video {
   .save {
     min-height: 36px;
     width: 36px;
-    right: 4px;
+    left: 4px;
     top: 4px;
   }
   .detail,
